@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  github-runner:
+    image: myoung34/github-runner:latest
+    container_name: quickbite-github-runner
+    restart: always
+    environment:
+      REPO_URL: https://github.com/your-org/your-repo
+      RUNNER_NAME: quickbite-linux-runner
+      ACCESS_TOKEN: your_github_personal_access_token
+      RUNNER_WORKDIR: /tmp/runner/work
+      RUNNER_GROUP: default
+      LABELS: self-hosted,Linux,X64
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/runner/work:/tmp/runner/work
+    group_add:
+      - "999"
