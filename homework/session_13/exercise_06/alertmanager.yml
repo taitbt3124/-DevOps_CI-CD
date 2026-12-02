@@ -1,0 +1,13 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ["alertname", "instance"]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  receiver: "team-alerts"
+
+receivers:
+  - name: "team-alerts"
+    # Thêm webhook_configs / slack_configs / email_configs tại đây khi nối kênh nhận thật

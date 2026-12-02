@@ -1,0 +1,15 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus
+        exclude:
+          - env
+          - shutdown
+          - beans
+          - configprops
+          - heapdump
+          - threaddump
+  endpoint:
+    shutdown:
+      enabled: false

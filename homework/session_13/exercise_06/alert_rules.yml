@@ -1,0 +1,30 @@
+groups:
+  - name: vps_resource_alerts
+    rules:
+      - alert: HighVpsCpuUsage
+        expr: >
+          100 * (
+            1 - avg by (instance) (
+              rate(node_cpu_seconds_total{mode="idle"}[1m])
+            )
+          ) > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU máy chủ vượt 90% liên tục trong 1 phút"
+          description: "Instance {{ $labels.instance }} có mức sử dụng CPU là {{ printf \"%.1f\" $value }}% (ngưỡng > 90% trong 1m)."
+
+      - alert: HighVpsMemoryUsage
+        expr: >
+          100 * (
+            1 - (
+              node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
+            )
+          ) > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RAM máy chủ sử dụng vượt 90% liên tục trong 1 phút"
+          description: "Instance {{ $labels.instance }} đang dùng {{ printf \"%.1f\" $value }}% RAM khả dụng (ngưỡng > 90% trong 1m)."
