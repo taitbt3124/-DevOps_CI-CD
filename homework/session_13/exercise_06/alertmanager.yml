@@ -10,4 +10,3 @@ route:
 
 receivers:
   - name: "team-alerts"
-    # Thêm webhook_configs / slack_configs / email_configs tại đây khi nối kênh nhận thật
