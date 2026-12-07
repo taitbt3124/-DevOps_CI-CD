@@ -1,0 +1,33 @@
+stages:
+  - validate
+  - deploy
+
+validate_config:
+  stage: validate
+  script:
+    - |
+      if command -v promtool >/dev/null 2>&1; then
+        promtool check config prometheus.yml
+      else
+        docker run --rm -v "$PWD:/etc/prometheus" --entrypoint promtool prom/prometheus:latest check config /etc/prometheus/prometheus.yml
+      fi
+  rules:
+    - changes:
+        - prometheus.yml
+        - "**/*.yml"
+        - "**/*.json"
+
+deploy_prometheus:
+  stage: deploy
+  needs:
+    - job: validate_config
+      artifacts: false
+  script:
+    - docker restart prometheus
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - prometheus.yml
+        - "**/*.yml"
+        - "**/*.json"
+
