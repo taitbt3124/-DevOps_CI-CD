@@ -1,0 +1,23 @@
+<configuration>
+    <appender name="LOGSTASH_TCP" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <destination>logstash:5000</destination>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
+        <connectionTimeout>5000</connectionTimeout>
+    </appender>
+
+    <appender name="ASYNC_LOGSTASH" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>8192</queueSize>
+
+        <discardingThreshold>0</discardingThreshold>
+
+        <neverBlock>false</neverBlock>
+
+        <maxFlushTime>1000</maxFlushTime>
+
+        <appender-ref ref="LOGSTASH_TCP" />
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="ASYNC_LOGSTASH" />
+    </root>
+</configuration>

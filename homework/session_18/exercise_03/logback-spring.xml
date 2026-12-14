@@ -1,0 +1,18 @@
+<configuration>
+    <springProperty scope="context" name="DISCORD_WEBHOOK_URL" source="logging.discord.webhook-url" defaultValue="" />
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [reqId=%X{requestId:-NONE}] - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="DISCORD" class="com.storex.common.logging.DiscordAppender">
+        <webhookUrl>${DISCORD_WEBHOOK_URL}</webhookUrl>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="DISCORD" />
+    </root>
+</configuration>

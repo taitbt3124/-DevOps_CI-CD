@@ -1,0 +1,53 @@
+volumes:
+  storex_logs:
+  filebeat_data:
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.0
+    container_name: efk-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE 'green|yellow'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.0
+    container_name: efk-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.17.0
+    container_name: efk-filebeat
+    user: root
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - storex_logs:/var/log/storex:ro
+      - filebeat_data:/usr/share/filebeat/data
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+O
+  spring-boot-app:
+    image: alpine:3.20
+    container_name: storex-spring-app
+    volumes:
+      - storex_logs:/var/log/storex
+    command: >
+      sh -c "mkdir -p /var/log/storex &&
+             while true; do
+               echo \"$(date -Iseconds) INFO [storex-backend] Order service heartbeat ok\" >> /var/log/storex/storex.log;
+               sleep 3;
+             done"
